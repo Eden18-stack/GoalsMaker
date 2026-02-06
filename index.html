@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Goal Checklist</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0a0a0a;
+            padding: 40px 20px;
+            display: flex;
+            gap: 30px;
+            min-height: 100vh;
+            justify-content: center;
+            align-items: flex-start;
+            color: #e0e0e0;
+        }
+
+        /* LEFT SIDE (progress) */
+        .progress-container {
+            width: 240px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            height: fit-content;
+            border: 1px solid #2a2a2a;
+            position: sticky;
+            top: 40px;
+        }
+
+        .progress-container h3 {
+            font-size: 14px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .progress-bar-bg {
+            width: 100%;
+            height: 8px;
+            background: #2a2a2a;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            background: #3b82f6;
+            transition: width 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 4px;
+        }
+
+        .progress-text {
+            margin-top: 20px;
+            font-weight: 300;
+            text-align: left;
+            font-size: 48px;
+            color: #fff;
+            letter-spacing: -2px;
+        }
+
+        /* MIDDLE (goals) */
+        .main {
+            max-width: 600px;
+            flex: 1;
+        }
+
+        h1 {
+            text-align: left;
+            color: #fff;
+            font-size: 32px;
+            margin: 0 0 40px 0;
+            font-weight: 600;
+            letter-spacing: -1px;
+        }
+
+        .goal {
+            background: #1a1a1a;
+            padding: 20px 24px;
+            margin: 10px 0;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border: 1px solid #2a2a2a;
+            transition: all 0.2s ease;
+        }
+
+        .goal:hover {
+            border-color: #3a3a3a;
+            background: #1f1f1f;
+        }
+
+        .goal-left {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            flex: 1;
+        }
+
+        .goal label {
+            font-size: 15px;
+            color: #e0e0e0;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            user-select: none;
+            font-weight: 400;
+        }
+
+        .goal.completed {
+            opacity: 0.4;
+        }
+
+        .goal.completed label {
+            text-decoration: line-through;
+            color: #666;
+        }
+
+        /* Custom checkbox */
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            appearance: none;
+            background: #2a2a2a;
+            border: 2px solid #3a3a3a;
+            border-radius: 4px;
+            position: relative;
+            transition: all 0.2s ease;
+        }
+
+        input[type="checkbox"]:checked {
+            background: #3b82f6;
+            border-color: #3b82f6;
+        }
+
+        input[type="checkbox"]:checked::after {
+            content: '';
+            position: absolute;
+            left: 5px;
+            top: 2px;
+            width: 4px;
+            height: 8px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        /* Input section */
+        #goals {
+            margin-bottom: 30px;
+            min-height: 200px;
+        }
+
+        .input-container {
+            display: flex;
+            gap: 12px;
+        }
+
+        input[type="text"] {
+            padding: 14px 18px;
+            flex: 1;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            font-size: 15px;
+            transition: all 0.2s ease;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            font-family: inherit;
+        }
+
+        input[type="text"]:focus {
+            outline: none;
+            border-color: #3b82f6;
+            background: #1f1f1f;
+        }
+
+        input[type="text"]::placeholder {
+            color: #555;
+        }
+
+        button {
+            cursor: pointer;
+            padding: 14px 24px;
+            border: 1px solid #2a2a2a;
+            border-radius: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            background: #1a1a1a;
+            color: #e0e0e0;
+            font-family: inherit;
+        }
+
+        button:hover {
+            background: #2a2a2a;
+            border-color: #3a3a3a;
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        .delete-btn {
+            background: transparent;
+            border: 1px solid #2a2a2a;
+            color: #666;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 13px;
+            min-width: 40px;
+        }
+
+        .delete-btn:hover {
+            border-color: #ef4444;
+            color: #ef4444;
+            background: rgba(239, 68, 68, 0.1);
+        }
+
+        /* RIGHT SIDE (stats) */
+        .stats-container {
+            width: 240px;
+            background: #1a1a1a;
+            padding: 30px;
+            border-radius: 12px;
+            height: fit-content;
+            border: 1px solid #2a2a2a;
+            position: sticky;
+            top: 40px;
+        }
+
+        .stats-container h3 {
+            font-size: 14px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .stat-item {
+            margin-bottom: 24px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 32px;
+            color: #fff;
+            font-weight: 300;
+            letter-spacing: -1px;
+        }
+
+        .stat-divider {
+            height: 1px;
+            background: #2a2a2a;
+            margin: 20px 0;
+        }
+
+        /* Empty state */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #555;
+            font-size: 14px;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-container {
+                display: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .progress-container {
+                width: 100%;
+                max-width: 600px;
+                position: static;
+            }
+
+            .main {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- LEFT: PROGRESS -->
+<div class="progress-container">
+    <h3>Progress</h3>
+    <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progressFill"></div>
+    </div>
+    <div class="progress-text" id="progressText">0%</div>
+</div>
+
+<!-- MIDDLE: GOALS -->
+<div class="main">
+    <h1>My Goals</h1>
+
+    <div id="goals"></div>
+
+    <div class="input-container">
+        <input type="text" id="newGoal" placeholder="New goal...">
+        <button onclick="addGoal()">Add Goal</button>
+    </div>
+</div>
+
+<!-- RIGHT: STATS -->
+<div class="stats-container">
+    <h3>Statistics</h3>
+    
+    <div class="stat-item">
+        <div class="stat-label">Total Goals</div>
+        <div class="stat-value" id="totalGoals">0</div>
+    </div>
+
+    <div class="stat-divider"></div>
+
+    <div class="stat-item">
+        <div class="stat-label">Completed</div>
+        <div class="stat-value" id="completedGoals">0</div>
+    </div>
+
+    <div class="stat-divider"></div>
+
+    <div class="stat-item">
+        <div class="stat-label">Remaining</div>
+        <div class="stat-value" id="remainingGoals">0</div>
+    </div>
+</div>
+
+<script>
+    let goals = JSON.parse(localStorage.getItem("goals")) || [];
+
+    function saveGoals() {
+        localStorage.setItem("goals", JSON.stringify(goals));
+    }
+
+    function updateProgress() {
+        const total = goals.length;
+        const completed = goals.filter(g => g.completed).length;
+        const remaining = total - completed;
+
+        let percent = total === 0 ? 0 : Math.round((completed / total) * 100);
+
+        document.getElementById("progressFill").style.width = percent + "%";
+        document.getElementById("progressText").textContent = percent + "%";
+        
+        // Update stats
+        document.getElementById("totalGoals").textContent = total;
+        document.getElementById("completedGoals").textContent = completed;
+        document.getElementById("remainingGoals").textContent = remaining;
+    }
+
+    function renderGoals() {
+        const goalsDiv = document.getElementById("goals");
+        goalsDiv.innerHTML = "";
+
+        if (goals.length === 0) {
+            goalsDiv.innerHTML = '<div class="empty-state">No goals yet. Add one to get started.</div>';
+            updateProgress();
+            return;
+        }
+
+        goals.forEach((goal, index) => {
+            const goalDiv = document.createElement("div");
+            goalDiv.className = "goal" + (goal.completed ? " completed" : "");
+
+            goalDiv.innerHTML = `
+                <div class="goal-left">
+                    <input type="checkbox" ${goal.completed ? "checked" : ""} 
+                        onchange="toggleGoal(${index})">
+                    <label>${goal.text}</label>
+                </div>
+                <button class="delete-btn" onclick="deleteGoal(${index})">Delete</button>
+            `;
+
+            goalsDiv.appendChild(goalDiv);
+        });
+
+        updateProgress();
+    }
+
+    function addGoal() {
+        const input = document.getElementById("newGoal");
+        const text = input.value.trim();
+        if (!text) return;
+
+        goals.push({ text: text, completed: false });
+        input.value = "";
+        saveGoals();
+        renderGoals();
+    }
+
+    function toggleGoal(index) {
+        goals[index].completed = !goals[index].completed;
+        saveGoals();
+        renderGoals();
+    }
+
+    function deleteGoal(index) {
+        goals.splice(index, 1);
+        saveGoals();
+        renderGoals();
+    }
+
+    // Allow Enter key to add goal
+    document.getElementById("newGoal").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            addGoal();
+        }
+    });
+
+    renderGoals();
+</script>
+
+</body>
+</html>
